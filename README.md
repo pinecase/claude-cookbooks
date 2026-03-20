@@ -46,6 +46,7 @@ If you have ideas for new examples or guides, share them on the [issues page](ht
   - [Web pages](https://github.com/anthropics/anthropic-cookbook/blob/main/misc/read_web_pages_with_haiku.ipynb)
   - [Internet search (Brave)](https://github.com/anthropics/anthropic-cookbook/blob/main/third_party/Brave/web_search_using_brave.ipynb)
 - [Embeddings with Voyage AI](https://github.com/anthropics/anthropic-cookbook/blob/main/third_party/VoyageAI/how_to_create_embeddings.md)
+- [Telegram Bot](https://github.com/anthropics/anthropic-cookbook/tree/main/third_party/Telegram): Build a Telegram bot powered by Claude with conversation history.
 
 ### Multimodal Capabilities
 - [Vision with Claude](https://github.com/anthropics/anthropic-cookbook/tree/main/multimodal): 
