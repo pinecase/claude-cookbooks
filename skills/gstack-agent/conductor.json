@@ -1,0 +1,159 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "name": "gstack-agent",
+  "description": "Multi-session orchestration for the gstack-agent sprint workflow",
+  "version": "1.0.0",
+  "pipelines": {
+    "full-sprint": {
+      "description": "Complete sprint from ideation to deployment",
+      "stages": [
+        {
+          "name": "think",
+          "skill": "/office-hours",
+          "description": "Brainstorm and validate the product idea",
+          "outputs": ["docs/design-*.md"]
+        },
+        {
+          "name": "plan-ceo",
+          "skill": "/plan-ceo-review",
+          "description": "CEO-level scope review",
+          "depends_on": ["think"],
+          "inputs": ["docs/design-*.md"],
+          "outputs": ["docs/plan-ceo-review-*.md"]
+        },
+        {
+          "name": "plan-eng",
+          "skill": "/plan-eng-review",
+          "description": "Engineering architecture review",
+          "depends_on": ["plan-ceo"],
+          "inputs": ["docs/plan-ceo-review-*.md"],
+          "outputs": ["docs/plan-eng-review-*.md"]
+        },
+        {
+          "name": "plan-design",
+          "skill": "/plan-design-review",
+          "description": "Design dimension audit",
+          "depends_on": ["plan-eng"],
+          "inputs": ["docs/plan-eng-review-*.md"],
+          "outputs": ["docs/plan-design-review-*.md"]
+        },
+        {
+          "name": "build",
+          "description": "Implement the planned features",
+          "depends_on": ["plan-design"],
+          "manual": true
+        },
+        {
+          "name": "review",
+          "skill": "/review",
+          "description": "Code review",
+          "depends_on": ["build"]
+        },
+        {
+          "name": "security",
+          "skill": "/cso",
+          "description": "Security audit",
+          "depends_on": ["build"],
+          "parallel_with": ["review"]
+        },
+        {
+          "name": "qa",
+          "skill": "/qa",
+          "description": "Browser-based QA testing",
+          "depends_on": ["review", "security"]
+        },
+        {
+          "name": "ship",
+          "skill": "/ship",
+          "description": "Create PR",
+          "depends_on": ["qa"]
+        },
+        {
+          "name": "deploy",
+          "skill": "/land-and-deploy",
+          "description": "Merge and deploy",
+          "depends_on": ["ship"]
+        },
+        {
+          "name": "monitor",
+          "skill": "/canary",
+          "description": "Post-deploy monitoring",
+          "depends_on": ["deploy"]
+        }
+      ]
+    },
+    "quick-review": {
+      "description": "Quick code review pipeline",
+      "stages": [
+        {
+          "name": "review",
+          "skill": "/review",
+          "description": "Code review"
+        },
+        {
+          "name": "second-opinion",
+          "skill": "/codex",
+          "description": "Second opinion",
+          "depends_on": ["review"]
+        }
+      ]
+    },
+    "qa-pipeline": {
+      "description": "Full QA pipeline",
+      "stages": [
+        {
+          "name": "qa",
+          "skill": "/qa",
+          "description": "QA testing with auto-fix"
+        },
+        {
+          "name": "design-review",
+          "skill": "/design-review",
+          "description": "Design audit",
+          "depends_on": ["qa"]
+        },
+        {
+          "name": "security",
+          "skill": "/cso",
+          "description": "Security audit",
+          "depends_on": ["qa"]
+        }
+      ]
+    },
+    "autoplan": {
+      "description": "Automated planning pipeline",
+      "stages": [
+        {
+          "name": "office-hours",
+          "skill": "/office-hours"
+        },
+        {
+          "name": "ceo-review",
+          "skill": "/plan-ceo-review",
+          "depends_on": ["office-hours"]
+        },
+        {
+          "name": "eng-review",
+          "skill": "/plan-eng-review",
+          "depends_on": ["ceo-review"]
+        },
+        {
+          "name": "design-review",
+          "skill": "/plan-design-review",
+          "depends_on": ["eng-review"]
+        }
+      ]
+    }
+  },
+  "defaults": {
+    "safety": {
+      "careful": true,
+      "freeze": false,
+      "guard": false
+    },
+    "platform": {
+      "claude": true,
+      "gemini": true
+    }
+  }
+}
