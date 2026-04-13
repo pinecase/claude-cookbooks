@@ -2,8 +2,15 @@
 
 import { useState, useEffect } from "react";
 
-/// 倒计时组件: MM:SS 格式, 最后 60 秒变红脉冲, 最后 10 秒心跳
-export function CountdownTimer({ endTime }: { endTime: number }) {
+/// 倒计时组件: 大号 MM:SS 居中显示
+/// 参考 UI: 白色大号数字, 最后阶段变红+动画
+export function CountdownTimer({
+  endTime,
+  size = "normal",
+}: {
+  endTime: number;
+  size?: "normal" | "large";
+}) {
   const [remaining, setRemaining] = useState(0);
 
   useEffect(() => {
@@ -17,25 +24,46 @@ export function CountdownTimer({ endTime }: { endTime: number }) {
     return () => clearInterval(interval);
   }, [endTime]);
 
-  if (remaining === 0) {
+  if (remaining === 0 && endTime > 0) {
     return (
-      <span className="font-mono text-xl text-accent animate-pulse">
-        Settling...
-      </span>
+      <div className="flex items-center gap-2">
+        <div className="w-2 h-2 rounded-full bg-accent animate-pulse" />
+        <span className={`font-mono text-accent ${size === "large" ? "text-3xl" : "text-lg"}`}>
+          Settling...
+        </span>
+      </div>
     );
   }
 
   const minutes = Math.floor(remaining / 60);
   const seconds = remaining % 60;
-  const display = `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
 
-  // 动态样式
-  let timerClass = "font-mono text-xl text-white";
-  if (remaining <= 10) {
-    timerClass = "font-mono text-3xl text-short font-bold animate-heartbeat";
-  } else if (remaining <= 60) {
-    timerClass = "font-mono text-2xl text-short font-bold animate-pulse-scale";
-  }
+  // 分别渲染分和秒的数字, 用于独立动画
+  const minStr = String(minutes).padStart(2, "0");
+  const secStr = String(seconds).padStart(2, "0");
 
-  return <span className={timerClass}>{display}</span>;
+  const isUrgent = remaining <= 60;
+  const isCritical = remaining <= 10;
+
+  const digitClass = size === "large"
+    ? "text-5xl md:text-6xl"
+    : "text-2xl md:text-3xl";
+
+  const colorClass = isCritical
+    ? "text-short"
+    : isUrgent
+      ? "text-accent"
+      : "text-white";
+
+  return (
+    <div className={`
+      font-mono font-bold tracking-wider
+      ${colorClass}
+      ${isCritical ? "animate-heartbeat" : isUrgent ? "animate-pulse-scale" : ""}
+    `}>
+      <span className={digitClass}>{minStr}</span>
+      <span className={`${digitClass} mx-0.5 opacity-50`}>:</span>
+      <span className={digitClass}>{secStr}</span>
+    </div>
+  );
 }
