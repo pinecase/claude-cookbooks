@@ -1,0 +1,108 @@
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 支持的 token 列表
+model Token {
+  address     String   @id                // token 合约地址, lowercase
+  symbol      String                      // 如 "DOGE"
+  name        String
+  isActive    Boolean  @default(true)     // 是否开放 epoch
+  poolAddress String                      // PancakeSwap V3 Pool 地址
+  epochs      Epoch[]
+  createdAt   DateTime @default(now())
+}
+
+// Epoch 数据
+model Epoch {
+  id                  Int             @id @default(autoincrement())
+  epochId             Int                         // 链上 epoch 编号
+  tokenAddress        String
+  token               Token           @relation(fields: [tokenAddress], references: [address])
+  startTime           DateTime
+  endTime             DateTime
+  openPrice           Decimal         @db.Decimal(36, 18)
+  closePrice          Decimal?        @db.Decimal(36, 18)
+  status              EpochStatus     @default(ACTIVE)
+  winnerDirection     Direction?
+  totalWeightedLong   Decimal         @default(0) @db.Decimal(36, 18)
+  totalWeightedShort  Decimal         @default(0) @db.Decimal(36, 18)
+  totalLongFees       Decimal         @default(0) @db.Decimal(36, 18)
+  totalShortFees      Decimal         @default(0) @db.Decimal(36, 18)
+  bonusIncentive      Decimal         @default(0) @db.Decimal(36, 18)
+  winnerPool          Decimal?        @db.Decimal(36, 18)
+  participations      Participation[]
+  settledAt           DateTime?
+  settledBy           String?                     // keeper 地址
+  txHash              String?                     // 结算交易 hash
+  createdAt           DateTime        @default(now())
+
+  @@unique([tokenAddress, epochId])
+  @@index([tokenAddress, status])
+  @@index([endTime])
+}
+
+enum EpochStatus {
+  ACTIVE
+  SETTLING
+  SETTLED
+  VOID
+}
+
+enum Direction {
+  LONG
+  SHORT
+}
+
+// 用户参与记录
+model Participation {
+  id              Int       @id @default(autoincrement())
+  epochDbId       Int
+  epoch           Epoch     @relation(fields: [epochDbId], references: [id])
+  userAddress     String                    // lowercase
+  direction       Direction
+  amount          Decimal   @db.Decimal(36, 18)   // 原始金额
+  fee             Decimal   @db.Decimal(36, 18)   // 手续费
+  weightedVolume  Decimal   @db.Decimal(36, 18)   // amount * weight
+  weight          Decimal   @db.Decimal(36, 18)   // 进场时的权重
+  entryTime       DateTime                  // 进场时间
+  txHash          String
+  reward          Decimal?  @db.Decimal(36, 18)   // 结算后计算
+  claimed         Boolean   @default(false)
+  createdAt       DateTime  @default(now())
+
+  @@index([epochDbId, userAddress])
+  @@index([userAddress])
+}
+
+// 用户统计数据
+model UserStats {
+  userAddress         String    @id
+  totalEpochs         Int       @default(0)
+  totalWins           Int       @default(0)
+  totalLosses         Int       @default(0)
+  currentStreak       Int       @default(0)      // 正数=连胜, 负数=连败
+  bestStreak          Int       @default(0)
+  totalRewards        Decimal   @default(0) @db.Decimal(36, 18)
+  totalFeesLost       Decimal   @default(0) @db.Decimal(36, 18)
+  dailyLoss           Decimal   @default(0) @db.Decimal(36, 18) // 今日累计亏损
+  dailyLossResetAt    DateTime  @default(now())
+  cooldownUntil       DateTime?               // 冷静期截止
+  lossAlertThreshold  Decimal   @default(500) @db.Decimal(36, 18)
+  updatedAt           DateTime  @updatedAt
+}
+
+// 结算日志 (审计用)
+model SettlementLog {
+  id        Int      @id @default(autoincrement())
+  epochDbId Int
+  inputData Json                          // P0, P1, 所有参与数据
+  resultData Json                         // 每人的奖励计算明细
+  ipfsHash  String?                       // 上传 IPFS 后的 hash
+  createdAt DateTime @default(now())
+}
