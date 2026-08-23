@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>月子护理站</title>
+  <meta name="description" content="月子中心医护人员的产妇与新生儿护理记录工具">
+  <meta name="theme-color" content="#c2547e">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="月子护理站">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <header class="app-header">
+    <div class="app-header-inner">
+      <span class="app-title" id="headerTitle">月子护理站</span>
+      <button class="recorder-chip" id="recorderChip" type="button">👩‍⚕️ 未选择</button>
+    </div>
+  </header>
+
+  <main id="app" class="app-main" aria-live="polite"></main>
+
+  <nav class="bottom-nav" id="bottomNav">
+    <button data-tab="home" class="nav-btn active"><span class="nav-ico">🏠</span><span>总览</span></button>
+    <button data-tab="persons" class="nav-btn"><span class="nav-ico">🛏️</span><span>在住</span></button>
+    <button data-tab="handover" class="nav-btn"><span class="nav-ico">🔄</span><span>交接班</span></button>
+    <button data-tab="settings" class="nav-btn"><span class="nav-ico">⚙️</span><span>设置</span></button>
+  </nav>
+
+  <div class="modal-backdrop" id="modalBackdrop" hidden>
+    <div class="modal-sheet" id="modalSheet" role="dialog" aria-modal="true"></div>
+  </div>
+
+  <div class="toast" id="toast" hidden></div>
+
+  <script src="js/db.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator && location.protocol === 'https:') {
+      navigator.serviceWorker.register('sw.js').catch(function () {});
+    }
+  </script>
+</body>
+</html>
